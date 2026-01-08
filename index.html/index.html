@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalVertical Logistics: DDP Service Explained</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-color: #f4f7f6;
+            --sky-color: #eef2f5;
+            --road-color: #dce4e8;
+            --primary-blue: #2c3e50;
+            --accent-blue: #3498db;
+            --success-green: #27ae60;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --brand-color: #2980b9;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Main Video Container */
+        .video-container {
+            width: 1280px;
+            height: 720px;
+            background: linear-gradient(to bottom, #ffffff 0%, #eef2f5 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-radius: 8px;
+        }
+
+        /* Cinematic Elements */
+        .cinematic-bar {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 0px; /* Animated later if needed, currently clean style */
+            background: #000;
+            z-index: 100;
+        }
+        .top-bar { top: 0; }
+        .bottom-bar { bottom: 0; }
+
+        /* Scene Layer - Moves for camera effect */
+        .scene-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3000px; /* Long horizontal scroll */
+            height: 100%;
+            transition: transform 1s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+            will-change: transform;
+        }
+
+        /* Background Elements */
+        .ocean {
+            position: absolute;
+            bottom: 150px;
+            left: 800px;
+            width: 1000px;
+            height: 200px;
+            background: #d4e6f1;
+            border-radius: 0 0 100px 100px;
+            z-index: 1;
+            opacity: 0.6;
+        }
+        
+        .wave {
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 60" xmlns="http://www.w3.org/2000/svg"><path d="M0 30 Q 150 0 300 30 T 600 30 T 900 30 T 1200 30 V 60 H 0 Z" fill="%233498db" opacity="0.3"/></svg>') repeat-x;
+            animation: waveAnim 3s linear infinite;
+        }
+        .wave:nth-child(2) { bottom: 10px; animation-duration: 4s; opacity: 0.5; }
+        .wave:nth-child(3) { bottom: 30px; animation-duration: 5s; opacity: 0.2; }
+
+        @keyframes waveAnim { from { background-position-x: 0; } to { background-position-x: 600px; } }
+
+        .road {
+            position: absolute;
+            bottom: 150px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--road-color);
+            z-index: 2;
+        }
+
+        /* Locations */
+        .location {
+            position: absolute;
+            bottom: 154px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            transition: opacity 0.5s;
+        }
+        
+        .building {
+            background: #fff;
+            border: 2px solid var(--primary-blue);
+            border-radius: 4px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .label {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: rgba(255,255,255,0.9);
+            padding: 4px 10px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* Specific Buildings */
+        #factory { left: 100px; }
+        #factory .building { width: 80px; height: 60px; background: #e0e0e0; }
+        #factory .roof { position: absolute; top: -20px; left: 0; border-bottom: 20px solid #e0e0e0; border-left: 10px solid transparent; border-right: 10px solid transparent; width: 60px; }
+
+        #warehouse-dom { left: 400px; }
+        #warehouse-dom .building { width: 100px; height: 70px; background: #fff; border-color: var(--brand-color); }
+        #warehouse-dom .logo { font-size: 10px; color: var(--brand-color); position: absolute; top: 5px; width: 100%; text-align: center; font-weight: bold; }
+
+        #port-export { left: 700px; }
+        #port-export .crane { width: 10px; height: 120px; background: #f39c12; position: absolute; bottom: 0; right: -20px; }
+        #port-export .crane::after { content:''; position: absolute; top: 10px; right: 0; width: 60px; height: 4px; background: #f39c12; }
+
+        #port-import { left: 1900px; }
+        #port-import .crane { width: 10px; height: 120px; background: #f39c12; position: absolute; bottom: 0; left: -20px; }
+
+        #warehouse-overseas { left: 2200px; }
+        #warehouse-overseas .building { width: 100px; height: 70px; background: #fff; border-color: var(--brand-color); }
+        #warehouse-overseas .logo { font-size: 10px; color: var(--brand-color); position: absolute; top: 5px; width: 100%; text-align: center; font-weight: bold; }
+
+        #customer { left: 2600px; }
+        #customer .building { width: 60px; height: 50px; background: #ecf0f1; border-radius: 4px 4px 0 0; }
+        #customer .door { width: 20px; height: 30px; background: #34495e; position: absolute; bottom: 0; left: 20px; }
+
+        /* Vehicles */
+        .vehicle {
+            position: absolute;
+            bottom: 156px;
+            z-index: 10;
+            transition: transform 0.1s linear, opacity 0.3s;
+            opacity: 0;
+        }
+
+        .truck {
+            width: 60px;
+            height: 30px;
+            background: #34495e;
+            border-radius: 4px;
+        }
+        .truck::after { content:''; position: absolute; bottom: -4px; left: 5px; width: 10px; height: 10px; background: #333; border-radius: 50%; box-shadow: 35px 0 0 #333; }
+
+        .ship {
+            width: 140px;
+            height: 40px;
+            background: #e74c3c;
+            bottom: 140px; /* In the water */
+            border-radius: 0 0 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .ship::before { content:''; position: absolute; top: -20px; width: 60px; height: 20px; background: #fff; border: 1px solid #ccc; }
+        .ship-container { width: 80px; height: 20px; background: var(--brand-color); position: absolute; top: -15px; }
+
+        /* Status Popups */
+        .status-popup {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            background: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-size: 12px;
+            color: var(--success-green);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: max-content;
+            border: 1px solid #eee;
+        }
+        .status-popup.active { transform: translateX(-50%) scale(1); }
+
+        /* UI Overlay */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .title-card {
+            position: absolute;
+            top: 40px;
+            left: 60px;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        .title-card h1 { font-size: 32px; margin: 0; color: var(--primary-blue); }
+        .title-card h2 { font-size: 18px; margin: 5px 0 0 0; color: var(--text-sub); font-weight: 400; }
+
+        .subtitle-box {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            text-align: center;
+        }
+        .sub-en {
+            font-size: 24px;
+            color: var(--primary-blue);
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(255,255,255,1);
+            margin-bottom: 8px;
+            transition: opacity 0.3s;
+        }
+        .sub-cn {
+            font-size: 16px;
+            color: var(--text-sub);
+            font-weight: 400;
+            transition: opacity 0.3s;
+        }
+
+        /* Comparison Mode UI */
+        .mode-indicator {
+            position: absolute;
+            top: 40px;
+            right: 60px;
+            background: rgba(255,255,255,0.9);
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .mode-title { font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+        .mode-current { font-size: 16px; color: var(--brand-color); font-weight: bold; }
+
+        /* Utilities */
+        .fade-out { opacity: 0.3 !important; filter: grayscale(100%); }
+        .highlight { transform: scale(1.1); z-index: 20; border-color: var(--success-green) !important; box-shadow: 0 0 20px rgba(39, 174, 96, 0.3) !important; }
+        
+        /* Intro Screen */
+        .intro-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s;
+        }
+        .intro-logo { font-size: 40px; font-weight: bold; color: var(--primary-blue); margin-bottom: 20px; }
+        .intro-sub { font-size: 18px; color: var(--text-sub); }
+
+    </style>
+</head>
+<body>
+
+    <div class="video-container">
+        
+        <!-- Intro Screen -->
+        <div class="intro-screen" id="intro">
+            <div class="intro-logo">GlobalVertical Logistics</div>
+            <div class="intro-sub">DDP Door-to-Door Services</div>
+        </div>
+
+        <!-- Camera Layer -->
+        <div class="scene-layer" id="scene">
+            
+            <!-- Environment -->
+            <div class="road"></div>
+            <div class="ocean">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+            </div>
+
+            <!-- Locations -->
+            <div class="location" id="factory">
+                <div class="status-popup">Pickup Confirmed</div>
+                <div class="roof"></div>
+                <div class="building"></div>
+                <div class="label">Factory</div>
+            </div>
+
+            <div class="location" id="warehouse-dom">
+                <div class="status-popup">Data & Invoice OK</div>
+                <div class="building"><div class="logo">GV DOMESTIC</div></div>
+                <div class="label">Domestic Warehouse</div>
+            </div>
+
+            <div class="location" id="port-export">
+                <div class="status-popup">Customs Cleared</div>
+                <div class="crane"></div>
+                <div class="label">Export Port</div>
+            </div>
+
+            <div class="location" id="port-import">
+                <div class="status-popup">Duty Paid</div>
+                <div class="crane"></div>
+                <div class="label">Destination Port</div>
+            </div>
+
+            <div class="location" id="warehouse-overseas">
+                <div class="status-popup">Sorted</div>
+                <div class="building"><div class="logo">GV OVERSEAS</div></div>
+                <div class="label">Overseas Warehouse</div>
+            </div>
+
+            <div class="location" id="customer">
+                <div class="status-popup">Delivered</div>
+                <div class="building"><div class="door"></div></div>
+                <div class="label">Customer</div>
+            </div>
+
+            <!-- Vehicles -->
+            <div class="vehicle truck" id="truck1"></div>
+            <div class="vehicle ship" id="ship"><div class="ship-container"></div></div>
+            <div class="vehicle truck" id="truck2"></div>
+
+        </div>
+
+        <!-- UI Overlay -->
+        <div class="overlay">
+            <div class="title-card" id="titleCard">
+                <h1>DDP Door-to-Door</h1>
+                <h2>Delivered Duty Paid Service Process</h2>
+            </div>
+
+            <div class="mode-indicator" id="modeBox">
+                <div class="mode-title">Current Mode</div>
+                <div class="mode-current" id="modeText">1. All-inclusive</div>
+            </div>
+
+            <div class="subtitle-box">
+                <div class="sub-en" id="subEn"></div>
+                <div class="sub-cn" id="subCn"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const subEn = document.getElementById('subEn');
+        const subCn = document.getElementById('subCn');
+        const truck1 = document.getElementById('truck1');
+        const truck2 = document.getElementById('truck2');
+        const ship = document.getElementById('ship');
+        const intro = document.getElementById('intro');
+        const titleCard = document.getElementById('titleCard');
+        const modeBox = document.getElementById('modeBox');
+        const modeText = document.getElementById('modeText');
+
+        // Coordinate Mapping (approximate pixels)
+        const pos = {
+            factory: 140,
+            warehouseDom: 450,
+            portExport: 700,
+            seaStart: 850,
+            seaEnd: 1800,
+            portImport: 1900,
+            warehouseOver: 2250,
+            customer: 2630
+        };
+
+        // Helper: Wait function
+        const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+        // Helper: Set Subtitle
+        const speak = (en, cn) => {
+            subEn.style.opacity = 0;
+            subCn.style.opacity = 0;
+            setTimeout(() => {
+                subEn.innerText = en;
+                subCn.innerText = cn;
+                subEn.style.opacity = 1;
+                subCn.style.opacity = 1;
+            }, 300);
+        };
+
+        // Helper: Pan Camera
+        const panCamera = (x) => {
+            scene.style.transform = `translateX(-${x}px)`;
+        };
+
+        // Helper: Move Element
+        const moveObj = (el, x, duration = 1) => {
+            el.style.transition = `transform ${duration}s linear, opacity 0.3s`;
+            el.style.transform = `translateX(${x}px)`;
+            el.style.opacity = 1;
+        };
+
+        // Helper: Show Popup
+        const showPopup = (id, show = true) => {
+            const el = document.querySelector(`#${id} .status-popup`);
+            if(show) el.classList.add('active');
+            else el.classList.remove('active');
+        };
+
+        // Helper: Reset Scene
+        const resetScene = () => {
+            truck1.style.opacity = 0;
+            truck1.style.transform = `translateX(${pos.factory}px)`;
+            truck1.style.transition = 'none';
+            
+            truck2.style.opacity = 0;
+            truck2.style.transform = `translateX(${pos.portImport}px)`;
+            truck2.style.transition = 'none';
+
+            ship.style.opacity = 0;
+            ship.style.transform = `translateX(${pos.seaStart}px)`;
+            ship.style.transition = 'none';
+
+            document.querySelectorAll('.status-popup').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.location').forEach(el => el.classList.remove('fade-out'));
+        };
+
+        // Animation Sequence
+        async function playAnimation() {
+            // 1. Intro
+            await wait(500);
+            intro.style.opacity = 0;
+            await wait(1000);
+            titleCard.style.opacity = 1;
+            modeBox.style.opacity = 1;
+            
+            // --- MODE 1: All Inclusive ---
+            modeText.innerText = "1. All-inclusive (Full Service)";
+            speak("There are two types of DDP services. Let's look at the first: All-inclusive.", "DDP门到门服务有两种类型。让我们先看第一种：全包服务。");
+            
+            // Initial Pos
+            truck1.style.transform = `translateX(${pos.factory}px)`;
+            truck1.style.opacity = 1;
+            
+            await wait(4000);
+
+            // Step 1: Factory -> Warehouse
+            speak("Step 1: Pickup from the factory.", "第一步：从工厂提货。");
+            moveObj(truck1, pos.warehouseDom, 2.5);
+            panCamera(200); // Slight pan
+            await wait(2500);
+            showPopup('factory'); // Pickup confirmed
+
+            // Step 2: Warehouse Processing
+            speak("GlobalVertical domestic warehouse receiving and data measurement.", "GlobalVertical国内仓库收货并进行数据测量。");
+            await wait(3000);
+            
+            speak("Customer confirms data and invoice. Freight payment is received.", "客户确认数据和发票，并支付运费。");
+            showPopup('warehouse-dom');
+            await wait(3000);
+
+            // Step 3: Warehouse -> Port
+            speak("We arrange the nearest shipping schedule and load the container.", "安排最近的船期并装柜。");
+            moveObj(truck1, pos.portExport, 2);
+            panCamera(400);
+            await wait(2000);
+            truck1.style.opacity = 0; // Truck disappears at port
+
+            // Step 4: Export Customs
+            speak("Export customs clearance is completed.", "完成出口报关。");
+            showPopup('port-export');
+            await wait(2000);
+
+            // Step 5: Shipping
+            speak("Departure. The goods travel across the ocean.", "启运。货物在海上运输。");
+            ship.style.transform = `translateX(${pos.seaStart}px)`;
+            ship.style.opacity = 1;
+            
+            // Long move
+            moveObj(ship, pos.seaEnd, 5);
+            panCamera(1400); // Camera follows ship
+            await wait(5000);
+            ship.style.opacity = 0;
+
+            // Step 6: Arrival
+            speak("Unloading and customs clearance at the destination port, plus tax payment.", "目的港卸货清关，并缴纳税费。");
+            showPopup('port-import');
+            await wait(3000);
+
+            // Step 7: Port -> Overseas Warehouse
+            truck2.style.transform = `translateX(${pos.portImport}px)`;
+            truck2.style.opacity = 1;
+            moveObj(truck2, pos.warehouseOver, 2);
+            panCamera(1800);
+            await wait(2000);
+
+            // Step 8: Sorting
+            speak("GlobalVertical overseas warehouse unloading and sorting.", "GlobalVertical海外仓卸货分拣。");
+            showPopup('warehouse-overseas');
+            await wait(2500);
+
+            // Step 9: Delivery
+            speak("Final Step: Door-to-door delivery.", "最后一步：送货上门。");
+            moveObj(truck2, pos.customer, 2);
+            panCamera(2000); // Final pan
+            await wait(2000);
+            showPopup('customer');
+            await wait(3000);
+
+            // --- TRANSITION TO MODE 2 ---
+            // Fade out visuals briefly
+            scene.style.opacity = 0;
+            await wait(1000);
+            
+            // Reset Positions logic
+            resetScene();
+            panCamera(0); // Reset Camera
+            
+            // Visual Setup for Mode 2
+            document.getElementById('factory').classList.add('fade-out'); // Gray out factory
+            
+            await wait(500);
+            scene.style.opacity = 1;
+            modeText.innerText = "2. Excluding Pickup";
+            modeText.style.color = "#e67e22"; // Change color for emphasis
+
+            speak("Now, the second type: Excluding Pickup.", "现在看第二种：不含提货。");
+            await wait(3000);
+
+            speak("The process starts directly at the GlobalVertical domestic warehouse.", "流程直接从GlobalVertical国内仓库开始。");
+            
+            // Highlight Warehouse
+            const wh = document.querySelector('#warehouse-dom .building');
+            wh.style.transform = "scale(1.2)";
+            wh.style.borderColor = "#e67e22";
+            
+            await wait(1000);
+            // Show truck appearing at warehouse instead of factory
+            truck1.style.transform = `translateX(${pos.warehouseDom}px)`;
+            truck1.style.opacity = 1;
+            
+            await wait(2000);
+            wh.style.transform = "scale(1)";
+            wh.style.borderColor = "";
+
+            speak("The rest of the journey follows the exact same standard procedure.", "后续旅程遵循完全相同的标准流程。");
+            
+            // Fast forward visual summary
+            moveObj(truck1, pos.portExport, 1); // Fast move
+            await wait(1000);
+            truck1.style.opacity = 0;
+            
+            ship.style.opacity = 1;
+            moveObj(ship, pos.seaEnd, 2); // Fast ship
+            panCamera(1400);
+            await wait(2000);
+            ship.style.opacity = 0;
+            
+            truck2.style.transform = `translateX(${pos.portImport}px)`;
+            truck2.style.opacity = 1;
+            moveObj(truck2, pos.customer, 1.5); // Fast truck
+            panCamera(2000);
+            
+            await wait(1500);
+            showPopup('customer');
+            
+            speak("Simple, transparent, and efficient.", "简单，透明，高效。");
+            await wait(3000);
+
+            // Outro
+            intro.style.opacity = 1;
+            intro.innerHTML = "<div class='intro-logo'>GlobalVertical Logistics</div><div class='intro-sub'>Thank you for watching</div>";
+        }
+
+        // Start
+        window.onload = playAnimation;
+
+    </script>
+</body>
+</html>
